@@ -1,3 +1,8 @@
+#pragma once
+#include <iostream>
+#include <string>
+#include <cstdlib>
+
 template <class K, class V>
 struct treemap_t {
     struct pair_t {
@@ -10,7 +15,7 @@ struct treemap_t {
         node_t* left;
         node_t* right;
 
-        node_t(node_t* parent) : 
+        node_t(node_t* parent) :
             parent {parent},
             left {nullptr},
             right {nullptr} {}
@@ -37,17 +42,22 @@ struct treemap_t {
         }
     }
 
-    void set_at(const K key, const V value) {
+    void set_at(const K& key, const V& value) {
         node_t* node = lookup(&root, nullptr, &key, true);
         node->value = value;
     }
 
-    V at(const K key) {
+    V& at(const K& key) {
         node_t* node = lookup(&root, nullptr, &key, false);
         if (node == nullptr) {
             std::cout << "The Node does not exists" << std::endl;
             exit(1);
         }
+        return node->value;
+    }
+
+    V& operator[](const K& key) {
+        node_t* node = lookup(&root, nullptr, &key, true);
         return node->value;
     }
 
@@ -67,11 +77,11 @@ struct treemap_t {
     struct iterator_t {
         node_t* cur;
 
-        iterator_t(node_t* root): cur {root} {
+        iterator_t(node_t* root) : cur {root} {
             if (cur != nullptr) {
                 while (cur->left != nullptr) {
                     cur = cur->left;
-            }
+                }
             }
         }
 
@@ -88,11 +98,26 @@ struct treemap_t {
                 cur = cur->parent;
             }
         }
+
+        iterator_t& operator++() {
+            next();
+            return *this;
+        }
+
+        bool operator!=(const iterator_t& it) const {
+            return this->cur != it.cur;
+        }
+
+        pair_t& operator*() {
+            return *cur;
+        }
     };
 
     iterator_t begin() {
-        iterator_t iterator = iterator_t {root};
-        return iterator;
+        return iterator_t {root};
     }
 
+    iterator_t end() {
+        return iterator_t {nullptr};
+    }
 };
